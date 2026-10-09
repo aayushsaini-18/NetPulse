@@ -1,0 +1,7 @@
+{
+  "name": "NetPulse - Internet Speed & Diagnostics",
+  "description": "Responsive web network utility featuring real download and upload speed testing, latency telemetry, connection suitability analysis, and browser diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

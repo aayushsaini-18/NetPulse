@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* -------------------------------------------------------------
+       LIGHT MODE DESIGN TOKENS
+       Clean, crisp, high-contrast, modern utility palette
+    ------------------------------------------------------------- */
+    --bg-page: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f5f9;
+    --bg-card-elevated: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-subtle-hover: #e2e8f0;
+    --bg-input: #ffffff;
+    --bg-modal: #ffffff;
+
+    --border-main: #e2e8f0;
+    --border-subtle: #cbd5e1;
+    --border-strong: #94a3b8;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+
+    --nav-bg: rgba(255, 255, 255, 0.92);
+    --nav-border: #e2e8f0;
+    --nav-mobile-bg: rgba(241, 245, 249, 0.96);
+
+    --footer-bg: #f8fafc;
+    --footer-border: #e2e8f0;
+
+    --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --card-shadow-hover: 0 10px 25px -3px rgba(15, 23, 42, 0.1);
+
+    --gauge-bg-circle: #e2e8f0;
+    --gauge-glow: rgba(37, 99, 235, 0.07);
+
+    --modal-overlay: rgba(15, 23, 42, 0.6);
+
+    --accent-emerald-subtle: rgba(16, 185, 129, 0.1);
+    --accent-purple-subtle: rgba(168, 85, 247, 0.1);
+    --accent-amber-subtle: rgba(245, 158, 11, 0.1);
+    --accent-blue-subtle: rgba(37, 99, 235, 0.1);
+    --accent-rose-subtle: rgba(239, 68, 68, 0.1);
+  }
+
+  .dark, [data-theme="dark"] {
+    /* -------------------------------------------------------------
+       DARK MODE DESIGN TOKENS
+       NetPulse sleek obsidian, cyber-slate palette
+    ------------------------------------------------------------- */
+    --bg-page: #020617;
+    --bg-card: #0f172a;
+    --bg-card-hover: #1e293b;
+    --bg-card-elevated: #1e293b;
+    --bg-subtle: #1e293b;
+    --bg-subtle-hover: #334155;
+    --bg-input: #0f172a;
+    --bg-modal: #0f172a;
+
+    --border-main: #1e293b;
+    --border-subtle: #334155;
+    --border-strong: #475569;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --text-dim: #475569;
+
+    --nav-bg: rgba(2, 6, 23, 0.92);
+    --nav-border: #1e293b;
+    --nav-mobile-bg: rgba(15, 23, 42, 0.95);
+
+    --footer-bg: #020617;
+    --footer-border: #0f172a;
+
+    --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+    --card-shadow-hover: 0 10px 25px -3px rgba(0, 0, 0, 0.65);
+
+    --gauge-bg-circle: #1e293b;
+    --gauge-glow: rgba(37, 99, 235, 0.15);
+
+    --modal-overlay: rgba(0, 0, 0, 0.75);
+
+    --accent-emerald-subtle: rgba(16, 185, 129, 0.12);
+    --accent-purple-subtle: rgba(168, 85, 247, 0.12);
+    --accent-amber-subtle: rgba(245, 158, 11, 0.12);
+    --accent-blue-subtle: rgba(37, 99, 235, 0.12);
+    --accent-rose-subtle: rgba(239, 68, 68, 0.12);
+  }
+
+  html, body, #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  /* Smooth theme switching animation for background, text, borders, and shadows */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: background-color 350ms cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 350ms cubic-bezier(0.4, 0, 0.2, 1),
+                color 250ms cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1),
+                fill 350ms cubic-bezier(0.4, 0, 0.2, 1),
+                stroke 350ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition-delay: 0s !important;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  code, kbd, samp, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2.5s infinite ease-in-out;
+}
+
+/* Theme switch button icon animations */
+@keyframes theme-icon-in {
+  0% {
+    transform: rotate(-90deg) scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(15deg) scale(1.15);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-theme-icon {
+  animation: theme-icon-in 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+
