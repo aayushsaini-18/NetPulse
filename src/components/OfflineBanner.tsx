@@ -60,14 +60,36 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ onStatusChange }) 
     setIsChecking(true);
     try {
       // Use timestamped fetch to verify real-world network connectivity
-      await fetch(`/api/speed/ping?t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
-      setIsOnline(true);
-      setIsDismissed(false);
-      setShowRestored(true);
-      setWasOffline(false);
-      onStatusChange?.(true);
+      const endpoints = ['/api/speed/ping', 'https://speed.cloudflare.com/__down?bytes=0'];
+      let isReachable = false;
+
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(`${ep}${ep.includes('?') ? '&' : '?'}t=${Date.now()}`, {
+            method: 'GET',
+            cache: 'no-store',
+          });
+          if (res.ok) {
+            isReachable = true;
+            break;
+          }
+        } catch {
+          // try next
+        }
+      }
+
+      if (isReachable) {
+        setIsOnline(true);
+        setIsDismissed(false);
+        setShowRestored(true);
+        setWasOffline(false);
+        onStatusChange?.(true);
+      } else {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          setIsOnline(false);
+        }
+      }
     } catch {
-      // Still offline
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setIsOnline(false);
       }

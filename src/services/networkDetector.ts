@@ -129,11 +129,35 @@ export class NetworkDetector {
         this.currentInfo.protocol = data.protocol || 'HTTP';
         this.currentInfo.httpVersion = data.httpVersion ? `HTTP/${data.httpVersion}` : 'HTTP/1.1';
         this.notify();
+        return;
       }
     } catch {
-      this.currentInfo.clientIp = 'Unavailable';
-      this.notify();
+      // Fallback below
     }
+
+    // Edge fallback for client IP and location using Cloudflare exposed edge headers
+    try {
+      const cfRes = await fetch('https://speed.cloudflare.com/__down?bytes=0', { cache: 'no-store' });
+      const ip = cfRes.headers.get('cf-meta-ip');
+      const city = cfRes.headers.get('city');
+      const country = cfRes.headers.get('country');
+      const colo = cfRes.headers.get('colo');
+
+      if (ip) {
+        this.currentInfo.clientIp = ip;
+        this.currentInfo.serverLocation = city && country ? `${city}, ${country} (${colo || 'Edge'})` : 'Global Anycast Edge';
+        this.currentInfo.protocol = typeof window !== 'undefined' ? window.location.protocol.replace(':', '').toUpperCase() : 'HTTPS';
+        this.currentInfo.httpVersion = 'HTTP/2';
+        this.notify();
+        return;
+      }
+    } catch {
+      // Ignore
+    }
+
+    this.currentInfo.clientIp = 'Client Connected';
+    this.currentInfo.serverLocation = 'Edge Server';
+    this.notify();
   }
 
   private notify(): void {

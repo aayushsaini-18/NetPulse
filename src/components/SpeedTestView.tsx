@@ -70,7 +70,7 @@ export const SpeedTestView: React.FC<SpeedTestViewProps> = ({ onViewQuality }) =
     gaugeColor = '#8B5CF6'; // purple
     gaugeTrackRatio = Math.min(1, Math.max(0.02, metrics.uploadCurrent / 250));
   } else if (stage === 'latency') {
-    stageEyebrow = 'TESTING LATENCY';
+    stageEyebrow = 'TESTING HTTP LATENCY';
     gaugeValue = metrics.ping > 0 ? `${metrics.ping}` : '--';
     gaugeUnit = 'ms';
     gaugeColor = '#F59E0B'; // amber
@@ -400,7 +400,7 @@ export const SpeedTestView: React.FC<SpeedTestViewProps> = ({ onViewQuality }) =
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 uppercase tracking-wider">
                 <Activity className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>LATENCY</span>
+                <span>HTTP LATENCY</span>
               </span>
               {stage === 'latency' ? (
                 <span className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
@@ -416,7 +416,7 @@ export const SpeedTestView: React.FC<SpeedTestViewProps> = ({ onViewQuality }) =
 
             {/* Primary Value */}
             <div className="flex items-baseline justify-between pt-0.5">
-              <span className="text-xs text-[var(--text-secondary)] font-medium">Average Ping:</span>
+              <span className="text-xs text-[var(--text-secondary)] font-medium">HTTP RTT (Avg):</span>
               <div className="flex items-baseline gap-1">
                 <span className="font-mono text-xl sm:text-2xl font-black text-[var(--text-primary)] tabular-nums">
                   {metrics.ping > 0

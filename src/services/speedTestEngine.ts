@@ -111,7 +111,7 @@ export class SpeedTestEngine {
       onProgress({
         stage: 'latency',
         metrics: { ...metrics, phaseProgress: 0, latencySamplesTested: 0, latencySamplesTotal: 15 },
-        statusText: 'Measuring Latency',
+        statusText: 'Measuring HTTP Latency',
       });
 
       const latencyResult = await this.runMultiSampleLatencyTest(signal, (testedPackets, totalPackets, currentPing) => {
@@ -123,7 +123,7 @@ export class SpeedTestEngine {
         onProgress({
           stage: 'latency',
           metrics: { ...metrics },
-          statusText: 'Measuring Latency',
+          statusText: 'Measuring HTTP Latency',
         });
       });
 
@@ -441,7 +441,65 @@ export class SpeedTestEngine {
   }
 
   /**
-   * Multi-sample Latency Test (15 Samples).
+   * Performs a single real HTTP round-trip latency request.
+   * Tries local /api/speed/ping first, and seamlessly falls back to CORS-enabled Anycast edge endpoints
+   * (Cloudflare Anycast zero-byte endpoint, Cloudflare trace) if the local endpoint is unavailable or returns 404.
+   */
+  private async measureHttpLatencySample(
+    preferredEndpoint: string | null,
+    sequence: number,
+    signal: AbortSignal
+  ): Promise<{ rtt: number; workingEndpoint: string } | null> {
+    const candidateEndpoints = [
+      preferredEndpoint || '/api/speed/ping',
+      '/api/speed/ping',
+      'https://speed.cloudflare.com/__down?bytes=0',
+      'https://cloudflare.com/cdn-cgi/trace',
+    ];
+
+    // Remove duplicates while preserving prioritized order
+    const endpoints = Array.from(new Set(candidateEndpoints.filter(Boolean))) as string[];
+
+    for (const endpoint of endpoints) {
+      if (signal.aborted) return null;
+
+      const separator = endpoint.includes('?') ? '&' : '?';
+      const url = `${endpoint}${separator}t=${Date.now()}&seq=${sequence}`;
+      const pingStart = performance.now();
+
+      try {
+        const timeoutCtrl = new AbortController();
+        const timeoutTimer = setTimeout(() => timeoutCtrl.abort(), 2000);
+        const onAbort = () => timeoutCtrl.abort();
+        signal.addEventListener('abort', onAbort, { once: true });
+
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: timeoutCtrl.signal,
+        });
+
+        clearTimeout(timeoutTimer);
+        signal.removeEventListener('abort', onAbort);
+
+        if (res.ok) {
+          const rtt = Math.max(1, Math.round(performance.now() - pingStart));
+          return { rtt, workingEndpoint: endpoint };
+        }
+      } catch (err: unknown) {
+        if ((err as Error)?.name === 'AbortError' && signal.aborted) {
+          throw err;
+        }
+        // Endpoint timed out or returned error; seamlessly try next candidate
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Multi-sample HTTP Latency & RFC 3550 Jitter Test (15 Samples).
+   * Measures actual HTTP Round-Trip Time (RTT) across verified browser-compatible endpoints.
    */
   private async runMultiSampleLatencyTest(
     signal: AbortSignal,
@@ -450,39 +508,32 @@ export class SpeedTestEngine {
     const TOTAL_SAMPLES = 15;
     const rtts: number[] = [];
     let lostCount = 0;
+    let workingEndpoint: string | null = null;
 
     for (let i = 0; i < TOTAL_SAMPLES; i++) {
       if (signal.aborted) break;
 
-      const pingStart = performance.now();
       try {
-        const timeoutCtrl = new AbortController();
-        const timeoutTimer = setTimeout(() => timeoutCtrl.abort(), 1800);
-
-        const res = await fetch(`/api/speed/ping?t=${Date.now()}&seq=${i}`, {
-          signal: timeoutCtrl.signal,
-          cache: 'no-store',
-        });
-        clearTimeout(timeoutTimer);
-
-        if (res.ok) {
-          const rtt = Math.max(1, Math.round(performance.now() - pingStart));
-          rtts.push(rtt);
-          onProgress(i + 1, TOTAL_SAMPLES, rtt);
+        const result = await this.measureHttpLatencySample(workingEndpoint, i, signal);
+        if (result) {
+          workingEndpoint = result.workingEndpoint;
+          rtts.push(result.rtt);
+          onProgress(i + 1, TOTAL_SAMPLES, result.rtt);
         } else {
           lostCount++;
           onProgress(i + 1, TOTAL_SAMPLES, rtts[rtts.length - 1] || 0);
         }
-      } catch {
+      } catch (err: unknown) {
+        if ((err as Error)?.name === 'AbortError') throw err;
         lostCount++;
         onProgress(i + 1, TOTAL_SAMPLES, rtts[rtts.length - 1] || 0);
       }
 
-      await new Promise((r) => setTimeout(r, 70));
+      await new Promise((r) => setTimeout(r, 60));
     }
 
     if (rtts.length === 0) {
-      throw new Error('Latency test failed: Server did not respond to ping packets.');
+      throw new Error('HTTP latency test failed: No response received from latency endpoints. Check your internet connection.');
     }
 
     const minPing = Math.min(...rtts);

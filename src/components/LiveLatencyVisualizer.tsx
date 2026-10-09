@@ -11,6 +11,8 @@ import {
   Clock,
   TrendingDown,
   Info,
+  AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 
 export interface LatencyDataPoint {
@@ -53,58 +55,96 @@ export const LiveLatencyVisualizer: React.FC = () => {
     sampleCount: 0,
   });
 
+  const [streamError, setStreamError] = useState<string | null>(null);
   const sampleIdRef = useRef<number>(1);
   const prevPingRef = useRef<number | null>(null);
   const currentJitterRef = useRef<number>(0);
+  const workingEndpointRef = useRef<string | null>(null);
+  const consecutiveFailuresRef = useRef<number>(0);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Fetch a single live ping sample
+  // Fetch a single live HTTP latency sample with resilient multi-endpoint fallback
   const measurePing = useCallback(async () => {
     if (!isOnline) return;
 
-    const startTime = performance.now();
-    try {
-      const res = await fetch(`/api/speed/ping?t=${Date.now()}`, {
-        method: 'GET',
-        cache: 'no-store',
-      });
-      if (!res.ok) throw new Error('Ping failed');
-      await res.json();
-      const rtt = Math.max(1, Math.round(performance.now() - startTime));
+    const candidateEndpoints = [
+      workingEndpointRef.current || '/api/speed/ping',
+      '/api/speed/ping',
+      'https://speed.cloudflare.com/__down?bytes=0',
+      'https://cloudflare.com/cdn-cgi/trace',
+    ];
+    const endpoints = Array.from(new Set(candidateEndpoints.filter(Boolean))) as string[];
 
-      // Calculate RFC 3550 Jitter: J = J + (|D(i-1, i)| - J) / 16
-      let jitter = 0;
-      if (prevPingRef.current !== null) {
-        const delta = Math.abs(rtt - prevPingRef.current);
-        currentJitterRef.current = currentJitterRef.current + (delta - currentJitterRef.current) / 16;
-        jitter = Number(currentJitterRef.current.toFixed(1));
-      }
-      prevPingRef.current = rtt;
+    let sampleObtained = false;
 
-      const now = new Date();
-      const timeLabel = `${now.getHours().toString().padStart(2, '0')}:${now
-        .getMinutes()
-        .toString()
-        .padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+    for (const endpoint of endpoints) {
+      const separator = endpoint.includes('?') ? '&' : '?';
+      const url = `${endpoint}${separator}t=${Date.now()}`;
+      const startTime = performance.now();
 
-      const newPoint: LatencyDataPoint = {
-        id: sampleIdRef.current++,
-        timestamp: Date.now(),
-        timeLabel,
-        ping: rtt,
-        jitter,
-      };
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 2000);
 
-      setData((prev) => {
-        const updated = [...prev, newPoint];
-        if (updated.length > MAX_SAMPLES) {
-          return updated.slice(updated.length - MAX_SAMPLES);
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: ctrl.signal,
+        });
+
+        clearTimeout(timer);
+
+        if (!res.ok) continue;
+
+        const rtt = Math.max(1, Math.round(performance.now() - startTime));
+        workingEndpointRef.current = endpoint;
+        consecutiveFailuresRef.current = 0;
+        setStreamError(null);
+        sampleObtained = true;
+
+        // Calculate RFC 3550 Jitter: J = J + (|D(i-1, i)| - J) / 16
+        let jitter = 0;
+        if (prevPingRef.current !== null) {
+          const delta = Math.abs(rtt - prevPingRef.current);
+          currentJitterRef.current = currentJitterRef.current + (delta - currentJitterRef.current) / 16;
+          jitter = Number(currentJitterRef.current.toFixed(1));
         }
-        return updated;
-      });
-    } catch {
-      // In case of transient failure, do not push corrupt data
+        prevPingRef.current = rtt;
+
+        const now = new Date();
+        const timeLabel = `${now.getHours().toString().padStart(2, '0')}:${now
+          .getMinutes()
+          .toString()
+          .padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+
+        const newPoint: LatencyDataPoint = {
+          id: sampleIdRef.current++,
+          timestamp: Date.now(),
+          timeLabel,
+          ping: rtt,
+          jitter,
+        };
+
+        setData((prev) => {
+          const updated = [...prev, newPoint];
+          if (updated.length > MAX_SAMPLES) {
+            return updated.slice(updated.length - MAX_SAMPLES);
+          }
+          return updated;
+        });
+
+        break; // Successfully recorded sample from working endpoint
+      } catch {
+        // Try next fallback endpoint
+      }
+    }
+
+    if (!sampleObtained) {
+      consecutiveFailuresRef.current += 1;
+      if (consecutiveFailuresRef.current >= 3) {
+        setStreamError('Unable to sample live HTTP latency. Check network connectivity.');
+      }
     }
   }, [isOnline]);
 
@@ -147,7 +187,7 @@ export const LiveLatencyVisualizer: React.FC = () => {
   useEffect(() => {
     if (!isRunning || !isOnline) return;
 
-    // Immediately trigger one measurement
+    // Immediately trigger initial measurement
     measurePing();
 
     const interval = setInterval(() => {
@@ -162,6 +202,14 @@ export const LiveLatencyVisualizer: React.FC = () => {
     prevPingRef.current = null;
     currentJitterRef.current = 0;
     setHoveredPointInfo(null);
+    consecutiveFailuresRef.current = 0;
+    setStreamError(null);
+  };
+
+  const handleRetry = () => {
+    consecutiveFailuresRef.current = 0;
+    setStreamError(null);
+    measurePing();
   };
 
   // -------------------------------------------------------------
@@ -187,13 +235,21 @@ export const LiveLatencyVisualizer: React.FC = () => {
         .append('g')
         .attr('transform', `translate(${containerWidth / 2}, ${height / 2})`);
 
+      const emptyText = streamError
+        ? 'Telemetry stream failed. Click "Retry Stream" to reconnect.'
+        : !isOnline
+        ? 'Device is offline. Connect to network to resume stream.'
+        : !isRunning
+        ? 'Stream paused. Press Play to start telemetry.'
+        : 'Connecting to HTTP latency telemetry stream...';
+
       gEmpty
         .append('text')
         .attr('text-anchor', 'middle')
-        .attr('fill', theme === 'dark' ? '#64748b' : '#94a3b8')
+        .attr('fill', streamError ? '#f43f5e' : theme === 'dark' ? '#64748b' : '#94a3b8')
         .attr('font-size', '12px')
         .attr('font-weight', '500')
-        .text('Initializing live telemetry stream...');
+        .text(emptyText);
       return;
     }
 
@@ -561,7 +617,7 @@ export const LiveLatencyVisualizer: React.FC = () => {
       .on('mouseleave pointerleave touchend touchcancel', () => {
         handleLeave();
       });
-  }, [data, theme, activeMetric]);
+  }, [data, theme, activeMetric, streamError, isRunning, isOnline]);
 
   return (
     <div className="w-full rounded-2xl sm:rounded-3xl bg-[var(--bg-card)] border border-[var(--border-main)] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-sm transition-colors duration-200">
@@ -575,15 +631,25 @@ export const LiveLatencyVisualizer: React.FC = () => {
             <h3 className="text-base sm:text-lg font-black tracking-tight text-[var(--text-primary)]">
               Live Latency & Jitter Visualizer
             </h3>
-            {isRunning && isOnline && (
+            {isRunning && isOnline && !streamError && (
               <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                 Live
               </span>
             )}
+            {streamError && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                Connection Failed
+              </span>
+            )}
             {!isOnline && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                 Paused (Offline)
+              </span>
+            )}
+            {!isRunning && isOnline && !streamError && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20">
+                Paused
               </span>
             )}
           </div>
@@ -637,6 +703,7 @@ export const LiveLatencyVisualizer: React.FC = () => {
                 : 'bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] text-[var(--text-secondary)]'
             }`}
             title={isRunning ? 'Pause telemetry stream' : 'Resume telemetry stream'}
+            aria-label={isRunning ? 'Pause telemetry stream' : 'Resume telemetry stream'}
           >
             {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           </button>
@@ -646,11 +713,29 @@ export const LiveLatencyVisualizer: React.FC = () => {
             onClick={handleReset}
             className="p-2 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-main)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
             title="Reset telemetry points"
+            aria-label="Reset telemetry points"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
+
+      {/* Stream Error Alert with Retry Action */}
+      {streamError && (
+        <div className="w-full p-3 sm:p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs flex items-center justify-between gap-3 animate-in fade-in">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
+            <span className="font-medium">{streamError}</span>
+          </div>
+          <button
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-200 text-xs font-bold transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Retry Stream</span>
+          </button>
+        </div>
+      )}
 
       {/* Real-Time Metrics Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
