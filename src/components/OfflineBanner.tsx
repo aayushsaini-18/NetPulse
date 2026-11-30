@@ -112,41 +112,39 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ onStatusChange }) 
     <div
       role="alert"
       aria-live="assertive"
-      className={`w-full z-50 transition-all duration-300 ease-out border-b text-xs sm:text-sm font-medium ${
+      className={`w-full z-50 transition-all duration-300 ease-out border-b text-xs font-mono ${
         showRestored
-          ? 'bg-emerald-500/10 dark:bg-emerald-950/40 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
-          : 'bg-amber-500/10 dark:bg-amber-950/45 border-amber-500/30 text-amber-900 dark:text-amber-200 shadow-xs'
+          ? 'bg-emerald-500/12 border-emerald-600/30 text-emerald-800 dark:text-emerald-300'
+          : 'bg-[var(--accent)]/12 border-[var(--accent)]/40 text-[var(--ink)]'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-3">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3">
         {/* Left: Indicator & Message */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {showRestored ? (
-            <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shrink-0">
-              <Wifi className="w-3.5 h-3.5 animate-pulse" />
-            </div>
+            <Wifi className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
           ) : (
-            <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
-              <WifiOff className="w-3.5 h-3.5 animate-pulse" />
-            </div>
+            <WifiOff className="w-4 h-4 text-[var(--accent)] shrink-0" />
           )}
 
           <div className="min-w-0 flex-1">
             {showRestored ? (
               <div className="flex items-center gap-2">
-                <span className="font-bold text-emerald-700 dark:text-emerald-400">Back Online:</span>
+                <span className="font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                  Back Online ·
+                </span>
                 <span className="truncate">Connection restored. You can now run speed tests.</span>
               </div>
             ) : (
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2">
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wider uppercase bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
-                  Offline
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <span className="font-bold uppercase tracking-wider text-[var(--accent)] shrink-0">
+                  Offline ·
                 </span>
-                <span className="truncate font-semibold text-amber-950 dark:text-amber-100">
+                <span className="truncate font-semibold text-[var(--ink)]">
                   Connection lost.
                 </span>
-                <span className="hidden sm:inline text-amber-800/80 dark:text-amber-300/80 text-xs">
-                  NetPulse requires an active internet connection to test speeds.
+                <span className="hidden sm:inline text-[var(--ink-dim)]">
+                  Active internet connection required to run tests.
                 </span>
               </div>
             )}
@@ -159,11 +157,11 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ onStatusChange }) 
             <button
               onClick={handleCheckConnection}
               disabled={isChecking}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-900 dark:text-amber-200 transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--ink)] text-[var(--bg)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
               title="Test connection"
             >
               <RefreshCw className={`w-3 h-3 ${isChecking ? 'animate-spin' : ''}`} />
-              <span className="hidden xs:inline">Check</span>
+              <span>Check</span>
             </button>
           )}
 
@@ -175,7 +173,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ onStatusChange }) 
                 setIsDismissed(true);
               }
             }}
-            className="p-1 rounded-lg text-amber-800/70 hover:text-amber-950 dark:text-amber-300/70 dark:hover:text-amber-100 hover:bg-amber-500/20 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--ink-dim)] hover:text-[var(--ink)] hover:bg-[var(--ink-faint)] transition-colors cursor-pointer"
             aria-label="Dismiss banner"
             title="Dismiss notification"
           >

@@ -13,13 +13,12 @@ import {
   Laptop,
   CheckCircle2,
   XCircle,
-  HelpCircle,
   X,
   Sparkles,
 } from 'lucide-react';
 
 export const QualityAnalysisView: React.FC = () => {
-  const { useCases, metrics, stage } = useNetwork();
+  const { useCases, stage } = useNetwork();
   const [selectedCase, setSelectedCase] = useState<UseCaseRecommendation | null>(null);
 
   const getIcon = (iconName: string) => {
@@ -49,29 +48,32 @@ export const QualityAnalysisView: React.FC = () => {
   const isCompleted = stage === 'completed';
 
   return (
-    <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 space-y-6 overflow-hidden">
+    <div className="w-full space-y-8 py-2 sm:py-4 overflow-hidden">
       {/* Header */}
-      <div className="px-1">
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+      <div className="space-y-2 border-b border-[var(--ink-faint)] pb-5">
+        <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--accent)] font-semibold">
+          Module 02 · Suitability Matrix
+        </div>
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
           What Is This Network Good For?
         </h2>
-        <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl leading-relaxed">
-          Suitability evaluated from your actual speed test metrics: download throughput, upload throughput, ping, jitter, and connection stability.
+        <p className="text-sm text-[var(--ink-dim)] max-w-2xl leading-relaxed">
+          Suitability evaluated from your actual speed test metrics: download throughput, upload throughput, HTTP latency, jitter, and connection stability.
         </p>
       </div>
 
       {!isCompleted && useCases.length === 0 ? (
-        <div className="p-12 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-main)] text-center space-y-3 shadow-sm transition-colors duration-200">
-          <div className="w-12 h-12 rounded-2xl bg-blue-600/10 text-blue-500 dark:text-blue-400 flex items-center justify-center mx-auto">
+        <div className="p-10 sm:p-14 rounded-xl bg-[var(--surface)] border border-[var(--ink-faint)] text-center space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[var(--bg)] border border-[var(--ink-faint)] text-[var(--accent)] flex items-center justify-center mx-auto">
             <Sparkles className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-[var(--text-primary)]">No Test Completed Yet</h3>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md mx-auto">
-            Run a speed test from the main tab to automatically benchmark your network against real thresholds for gaming, 4K streaming, remote work, and video calls.
+          <h3 className="text-lg font-bold text-[var(--ink)]">No Test Completed Yet</h3>
+          <p className="text-sm text-[var(--ink-dim)] max-w-md mx-auto leading-relaxed">
+            Run a sustained speed test from the Speed Test tab to automatically benchmark your network against real thresholds for gaming, 4K streaming, remote work, and video calls.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {useCases.map((item) => {
             const colors = getRatingColor(item.rating);
 
@@ -81,33 +83,35 @@ export const QualityAnalysisView: React.FC = () => {
                 onClick={() => setSelectedCase(item)}
                 role="button"
                 tabIndex={0}
-                className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-main)] hover:border-[var(--border-strong)] transition-all cursor-pointer group flex flex-col justify-between shadow-sm hover:shadow-lg active:scale-[0.99]"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedCase(item);
+                  }
+                }}
+                className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--ink-faint)] hover:border-[var(--ink)] transition-colors cursor-pointer group flex flex-col justify-between"
               >
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <div
-                      className={`p-2.5 rounded-xl ${colors.bg} ${colors.text} transition-transform group-hover:scale-105`}
-                    >
+                    <div className={`p-2 rounded-lg bg-[var(--bg)] border border-[var(--ink-faint)] ${colors.text}`}>
                       {getIcon(item.iconName)}
                     </div>
-                    <span
-                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${colors.badgeBg}`}
-                    >
+                    <span className={`font-mono text-xs font-bold uppercase tracking-wider ${colors.text}`}>
                       {item.rating}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-[var(--text-primary)] group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
+                    <h3 className="text-base font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed line-clamp-3">
+                    <p className="text-xs text-[var(--ink-dim)] mt-1.5 leading-relaxed line-clamp-3">
                       {item.explanation}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-4 mt-3 border-t border-[var(--border-main)] flex items-center justify-between text-[11px] text-[var(--text-muted)] font-medium">
+                <div className="pt-4 mt-4 border-t border-[var(--ink-faint)] flex items-center justify-between font-mono text-[11px] text-[var(--ink-muted)] group-hover:text-[var(--ink)]">
                   <span>View thresholds</span>
                   <span>&rarr;</span>
                 </div>
@@ -124,21 +128,21 @@ export const QualityAnalysisView: React.FC = () => {
           onClick={() => setSelectedCase(null)}
         >
           <div
-            className="w-full max-w-md bg-[var(--bg-card)] rounded-3xl p-6 shadow-2xl border border-[var(--border-main)] space-y-4 animate-in fade-in"
+            className="w-full max-w-md bg-[var(--bg)] rounded-xl p-6 shadow-2xl border border-[var(--ink)] space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-main)]">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--ink-faint)]">
               <div className="flex items-center gap-3">
                 <div
-                  className={`p-2.5 rounded-2xl ${getRatingColor(selectedCase.rating).bg} ${
+                  className={`p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--ink-faint)] ${
                     getRatingColor(selectedCase.rating).text
                   }`}
                 >
                   {getIcon(selectedCase.iconName)}
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[var(--text-primary)]">{selectedCase.title}</h3>
-                  <span className={`text-xs ${getRatingColor(selectedCase.rating).text} font-bold`}>
+                  <h3 className="text-base font-bold text-[var(--ink)]">{selectedCase.title}</h3>
+                  <span className={`font-mono text-xs uppercase tracking-wider ${getRatingColor(selectedCase.rating).text} font-bold`}>
                     {selectedCase.rating} Performance
                   </span>
                 </div>
@@ -146,39 +150,40 @@ export const QualityAnalysisView: React.FC = () => {
 
               <button
                 onClick={() => setSelectedCase(null)}
-                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--ink-dim)] hover:text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed bg-[var(--bg-subtle)] p-4 rounded-2xl border border-[var(--border-main)]">
+            <p className="text-xs sm:text-sm text-[var(--ink-dim)] leading-relaxed bg-[var(--surface)] p-4 rounded-xl border border-[var(--ink-faint)]">
               {selectedCase.explanation}
             </p>
 
-            <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] block">
+            <div className="space-y-2.5">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--accent)] block">
                 Evaluated Parameters
               </span>
-              <div className="space-y-2">
+              <div className="divide-y divide-[var(--ink-faint)] rounded-xl bg-[var(--surface)] border border-[var(--ink-faint)] px-4">
                 {selectedCase.detailedRequirements.map((req, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-main)] text-xs"
+                    className="flex items-center justify-between py-3 text-xs gap-2"
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       {req.passed ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
+                        <XCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />
                       )}
-                      <span className="font-medium text-[var(--text-primary)]">{req.label}</span>
+                      <span className="font-medium text-[var(--ink)] truncate">{req.label}</span>
                     </div>
 
-                    <div className="text-right font-mono">
-                      <span className="text-[var(--text-primary)] font-bold">{req.actual}</span>
-                      <span className="text-[var(--text-muted)] text-[11px] ml-1.5 font-normal">
-                        (target: {req.required})
+                    <div className="text-right font-mono shrink-0">
+                      <span className="text-[var(--ink)] font-semibold tabular-nums">{req.actual}</span>
+                      <span className="text-[var(--ink-muted)] text-[11px] ml-1.5 font-normal">
+                        (min: {req.required})
                       </span>
                     </div>
                   </div>
@@ -186,10 +191,10 @@ export const QualityAnalysisView: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 onClick={() => setSelectedCase(null)}
-                className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs cursor-pointer transition-colors"
+                className="w-full py-3 rounded-full bg-[var(--ink)] hover:bg-[var(--accent)] text-[var(--bg)] hover:text-white font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
               >
                 Close
               </button>

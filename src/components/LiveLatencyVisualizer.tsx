@@ -620,74 +620,65 @@ export const LiveLatencyVisualizer: React.FC = () => {
   }, [data, theme, activeMetric, streamError, isRunning, isOnline]);
 
   return (
-    <div className="w-full rounded-2xl sm:rounded-3xl bg-[var(--bg-card)] border border-[var(--border-main)] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-sm transition-colors duration-200">
+    <div className="w-full rounded-xl bg-[var(--surface)] border border-[var(--ink-faint)] p-5 sm:p-6 space-y-5 transition-colors duration-200">
       {/* Visualizer Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-              <Activity className="w-4 h-4 animate-pulse" />
-            </div>
-            <h3 className="text-base sm:text-lg font-black tracking-tight text-[var(--text-primary)]">
-              Live Latency & Jitter Visualizer
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Activity className="w-4 h-4 text-[var(--accent)]" />
+            <h3 className="text-base sm:text-lg font-bold tracking-tight text-[var(--ink)]">
+              Live Latency &amp; Jitter Visualizer
             </h3>
-            {isRunning && isOnline && !streamError && (
-              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                Live
-              </span>
-            )}
-            {streamError && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                Connection Failed
-              </span>
-            )}
-            {!isOnline && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                Paused (Offline)
-              </span>
-            )}
-            {!isRunning && isOnline && !streamError && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20">
-                Paused
-              </span>
-            )}
+            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold">
+              {isRunning && isOnline && !streamError && (
+                <span className="text-emerald-700 dark:text-emerald-400">· Live Stream</span>
+              )}
+              {streamError && (
+                <span className="text-[var(--accent)]">· Connection Failed</span>
+              )}
+              {!isOnline && (
+                <span className="text-amber-700 dark:text-amber-400">· Paused (Offline)</span>
+              )}
+              {!isRunning && isOnline && !streamError && (
+                <span className="text-[var(--ink-dim)]">· Paused</span>
+              )}
+            </span>
           </div>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Continuous real-time RFC 3550 round-trip latency & packet delay variation (jitter) stream.
+          <p className="text-xs text-[var(--ink-dim)]">
+            Continuous real-time RFC 3550 round-trip HTTP latency &amp; packet delay variation (jitter) stream.
           </p>
         </div>
 
         {/* Toolbar Controls */}
         <div className="flex items-center gap-2 self-start sm:self-center">
           {/* Metric Selector Tabs */}
-          <div className="flex items-center p-0.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-main)] text-xs font-semibold">
+          <div className="flex items-center p-1 rounded-lg bg-[var(--bg)] border border-[var(--ink-faint)] font-mono text-xs">
             <button
               onClick={() => setActiveMetric('both')}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                 activeMetric === 'both'
-                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs font-bold'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--ink)] text-[var(--bg)] font-semibold'
+                  : 'text-[var(--ink-dim)] hover:text-[var(--ink)]'
               }`}
             >
               Both
             </button>
             <button
               onClick={() => setActiveMetric('ping')}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                 activeMetric === 'ping'
-                  ? 'bg-[var(--bg-card)] text-blue-600 dark:text-blue-400 shadow-xs font-bold'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--ink)] text-[var(--bg)] font-semibold'
+                  : 'text-[var(--ink-dim)] hover:text-[var(--ink)]'
               }`}
             >
               Ping
             </button>
             <button
               onClick={() => setActiveMetric('jitter')}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                 activeMetric === 'jitter'
-                  ? 'bg-[var(--bg-card)] text-amber-600 dark:text-amber-400 shadow-xs font-bold'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--ink)] text-[var(--bg)] font-semibold'
+                  : 'text-[var(--ink-dim)] hover:text-[var(--ink)]'
               }`}
             >
               Jitter
@@ -697,10 +688,10 @@ export const LiveLatencyVisualizer: React.FC = () => {
           {/* Pause / Resume Button */}
           <button
             onClick={() => setIsRunning(!isRunning)}
-            className={`p-2 rounded-xl border border-[var(--border-main)] transition-all cursor-pointer ${
+            className={`p-2 rounded-lg border transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center ${
               isRunning
-                ? 'bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400'
-                : 'bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] text-[var(--text-secondary)]'
+                ? 'bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-white'
+                : 'bg-[var(--bg)] border-[var(--ink-faint)] text-[var(--ink)] hover:border-[var(--ink)]'
             }`}
             title={isRunning ? 'Pause telemetry stream' : 'Resume telemetry stream'}
             aria-label={isRunning ? 'Pause telemetry stream' : 'Resume telemetry stream'}
@@ -711,7 +702,7 @@ export const LiveLatencyVisualizer: React.FC = () => {
           {/* Reset Button */}
           <button
             onClick={handleReset}
-            className="p-2 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-main)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+            className="p-2 rounded-lg bg-[var(--bg)] hover:bg-[var(--surface-hover)] border border-[var(--ink-faint)] text-[var(--ink)] transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
             title="Reset telemetry points"
             aria-label="Reset telemetry points"
           >
@@ -722,14 +713,14 @@ export const LiveLatencyVisualizer: React.FC = () => {
 
       {/* Stream Error Alert with Retry Action */}
       {streamError && (
-        <div className="w-full p-3 sm:p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs flex items-center justify-between gap-3 animate-in fade-in">
+        <div className="w-full p-3.5 rounded-xl bg-[var(--bg)] border border-[var(--accent)] text-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
-            <span className="font-medium">{streamError}</span>
+            <AlertTriangle className="w-4 h-4 text-[var(--accent)] shrink-0" />
+            <span className="font-mono text-[var(--ink)]">{streamError}</span>
           </div>
           <button
             onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-200 text-xs font-bold transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--ink)] hover:bg-[var(--accent)] text-[var(--bg)] hover:text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
           >
             <RefreshCw className="w-3 h-3" />
             <span>Retry Stream</span>
@@ -737,68 +728,66 @@ export const LiveLatencyVisualizer: React.FC = () => {
         </div>
       )}
 
-      {/* Real-Time Metrics Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+      {/* Real-Time Metrics Summary Grid (Flat hairline-separated strip) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-[var(--ink-faint)] font-mono">
         {/* Current Latency */}
-        <div className="p-3 sm:p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-main)]">
-          <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] mb-1">
-            <span className="font-semibold">Current Ping</span>
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-1">
+            Current Ping
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl sm:text-2xl font-black font-mono text-[var(--text-primary)]">
+            <span className="text-xl sm:text-2xl font-semibold text-[var(--ink)] tabular-nums">
               {stats.currentPing > 0 ? stats.currentPing : '--'}
             </span>
-            <span className="text-xs font-bold text-[var(--text-muted)]">ms</span>
+            <span className="text-xs text-[var(--ink-dim)]">ms</span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] mt-0.5">
+          <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 tabular-nums">
             Avg: {stats.avgPing > 0 ? `${stats.avgPing} ms` : '--'}
           </div>
         </div>
 
         {/* Min / Max Range */}
-        <div className="p-3 sm:p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-main)]">
-          <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] mb-1">
-            <span className="font-semibold">Ping Bounds</span>
-            <TrendingDown className="w-3 h-3 text-emerald-500" />
+        <div>
+          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-1">
+            <span>Ping Bounds</span>
+            <TrendingDown className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
           </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-xl sm:text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-baseline gap-1 tabular-nums">
+            <span className="text-xl sm:text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
               {stats.minPing > 0 ? stats.minPing : '--'}
             </span>
-            <span className="text-xs text-[var(--text-muted)]">/</span>
-            <span className="text-sm font-bold font-mono text-rose-500">
+            <span className="text-xs text-[var(--ink-muted)]">/</span>
+            <span className="text-sm font-semibold text-[var(--accent)]">
               {stats.maxPing > 0 ? `${stats.maxPing}ms` : '--'}
             </span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] mt-0.5">Min / Max observed</div>
+          <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">Min / Max observed</div>
         </div>
 
         {/* Current Jitter */}
-        <div className="p-3 sm:p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-main)]">
-          <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] mb-1">
-            <span className="font-semibold">RFC 3550 Jitter</span>
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-1">
+            RFC 3550 Jitter
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl sm:text-2xl font-black font-mono text-amber-600 dark:text-amber-400">
+            <span className="text-xl sm:text-2xl font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
               {stats.currentJitter > 0 ? stats.currentJitter : '--'}
             </span>
-            <span className="text-xs font-bold text-[var(--text-muted)]">ms</span>
+            <span className="text-xs text-[var(--ink-dim)]">ms</span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] mt-0.5">
+          <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 tabular-nums">
             Peak: {stats.maxJitter > 0 ? `${stats.maxJitter} ms` : '--'}
           </div>
         </div>
 
         {/* Telemetry Health */}
-        <div className="p-3 sm:p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-main)]">
-          <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] mb-1">
-            <span className="font-semibold">Stream Stability</span>
-            <Zap className="w-3 h-3 text-purple-500" />
+        <div>
+          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-1">
+            <span>Stream Stability</span>
+            <Zap className="w-3 h-3 text-[var(--accent)]" />
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-lg sm:text-xl font-black text-purple-600 dark:text-purple-400">
+            <span className="text-lg sm:text-xl font-semibold text-[var(--ink)]">
               {stats.currentJitter <= 3 && stats.currentPing > 0
                 ? 'Ultra Stable'
                 : stats.currentJitter <= 8 && stats.currentPing > 0
@@ -808,18 +797,17 @@ export const LiveLatencyVisualizer: React.FC = () => {
                 : 'Standby'}
             </span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] mt-0.5">
+          <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 tabular-nums">
             {stats.sampleCount} packets sampled
           </div>
         </div>
       </div>
 
       {/* D3 Line Chart Canvas */}
-      <div className="relative rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)] p-2 sm:p-3 overflow-hidden">
+      <div className="relative rounded-xl bg-[var(--bg)] border border-[var(--ink-faint)] p-2 sm:p-3 overflow-hidden">
         {/* Floating Tooltip anchored to hovered data point */}
         {hoveredPointInfo && (() => {
           const { x, y, point, containerWidth } = hoveredPointInfo;
-          // Calculate clamped horizontal position
           const tooltipWidth = 210;
           const halfWidth = tooltipWidth / 2;
           const clampedX = Math.min(Math.max(x, halfWidth + 8), containerWidth - halfWidth - 8);
@@ -833,10 +821,10 @@ export const LiveLatencyVisualizer: React.FC = () => {
 
           const pingQuality =
             point.ping <= 30
-              ? { label: 'Optimal', color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20' }
+              ? { label: 'Optimal', color: 'text-emerald-700 dark:text-emerald-400' }
               : point.ping <= 70
-              ? { label: 'Normal', color: 'text-blue-500 bg-blue-500/10 border-blue-500/20' }
-              : { label: 'Elevated', color: 'text-rose-500 bg-rose-500/10 border-rose-500/20' };
+              ? { label: 'Normal', color: 'text-blue-700 dark:text-blue-400' }
+              : { label: 'Elevated', color: 'text-[var(--accent)]' };
 
           return (
             <div
@@ -847,34 +835,34 @@ export const LiveLatencyVisualizer: React.FC = () => {
                 transform: isNearTop ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
               }}
             >
-              <div className="relative px-3 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-main)] shadow-xl text-xs space-y-2 backdrop-blur-md min-w-[200px]">
+              <div className="relative px-3.5 py-2.5 rounded-xl bg-[var(--bg)] border border-[var(--ink)] shadow-xl text-xs space-y-2 min-w-[205px]">
                 {/* Header: Exact Timestamp & Packet ID */}
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--border-main)] pb-1.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-[var(--text-secondary)]">
-                    <Clock className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                    <span className="font-semibold text-[var(--text-primary)]">{exactTimeStr}</span>
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--ink-faint)] pb-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-[var(--ink-dim)]">
+                    <Clock className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                    <span className="font-semibold text-[var(--ink)]">{exactTimeStr}</span>
                   </div>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md font-mono bg-[var(--bg-subtle)] text-[var(--text-muted)] border border-[var(--border-main)]">
+                  <span className="text-[10px] font-mono text-[var(--ink-muted)]">
                     #{point.id}
                   </span>
                 </div>
 
                 {/* Subtitle date */}
-                <div className="text-[10px] text-[var(--text-muted)] font-mono -mt-1">
+                <div className="text-[10px] text-[var(--ink-muted)] font-mono -mt-1">
                   {dateStr}
                 </div>
 
                 {/* Exact Ping Metric */}
                 <div className="flex items-center justify-between gap-3 pt-0.5">
-                  <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <div className="flex items-center gap-1.5 text-[var(--ink-dim)]">
                     <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
                     <span className="font-semibold text-xs">Ping:</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-black font-mono text-blue-600 dark:text-blue-400">
+                  <div className="flex items-center gap-2 font-mono">
+                    <span className="text-sm font-bold text-blue-700 dark:text-blue-400 tabular-nums">
                       {point.ping} ms
                     </span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${pingQuality.color}`}>
+                    <span className={`text-[10px] font-bold uppercase ${pingQuality.color}`}>
                       {pingQuality.label}
                     </span>
                   </div>
@@ -883,11 +871,11 @@ export const LiveLatencyVisualizer: React.FC = () => {
                 {/* RFC 3550 Jitter Metric */}
                 {(activeMetric === 'both' || activeMetric === 'jitter') && (
                   <div className="flex items-center justify-between gap-3 text-[11px]">
-                    <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                    <div className="flex items-center gap-1.5 text-[var(--ink-dim)]">
                       <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                       <span className="font-semibold">Jitter:</span>
                     </div>
-                    <span className="font-bold font-mono text-amber-600 dark:text-amber-400">
+                    <span className="font-bold font-mono text-amber-700 dark:text-amber-400 tabular-nums">
                       {point.jitter} ms
                     </span>
                   </div>
@@ -895,7 +883,7 @@ export const LiveLatencyVisualizer: React.FC = () => {
 
                 {/* Arrow Pointer */}
                 <div
-                  className={`absolute left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-[var(--bg-card)] border-[var(--border-main)] ${
+                  className={`absolute left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-[var(--bg)] border-[var(--ink)] ${
                     isNearTop
                       ? '-top-1.5 border-t border-l'
                       : '-bottom-1.5 border-b border-r'
@@ -915,7 +903,7 @@ export const LiveLatencyVisualizer: React.FC = () => {
         </div>
 
         {/* Legend */}
-        <div className="mt-2 pt-2 border-t border-[var(--border-main)] flex items-center justify-between text-[11px] px-2 text-[var(--text-secondary)]">
+        <div className="mt-2 pt-2 border-t border-[var(--ink-faint)] flex items-center justify-between text-[11px] px-2 text-[var(--ink-dim)] font-mono">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5 font-medium">
               <span className="w-3 h-0.5 bg-blue-500 rounded-full" />
@@ -927,9 +915,9 @@ export const LiveLatencyVisualizer: React.FC = () => {
             </div>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
+          <div className="hidden sm:flex items-center gap-1 text-[10px] text-[var(--ink-muted)]">
             <Info className="w-3 h-3" />
-            <span>Hover chart to inspect individual packets</span>
+            <span>Hover chart to inspect packets</span>
           </div>
         </div>
       </div>

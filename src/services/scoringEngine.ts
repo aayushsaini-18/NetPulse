@@ -4,35 +4,35 @@ export function getRatingColor(rating: QualityRating) {
   switch (rating) {
     case 'Excellent':
       return {
-        text: 'text-emerald-400',
-        bg: 'bg-emerald-500/10',
-        border: 'border-emerald-500/30',
-        badgeBg: 'bg-emerald-500 text-slate-950 font-bold',
+        text: 'text-emerald-700 dark:text-emerald-400',
+        bg: 'bg-emerald-500/12',
+        border: 'border-emerald-600/30 dark:border-emerald-500/30',
+        badgeBg: 'bg-emerald-600 text-white font-bold',
         hex: '#10B981',
       };
     case 'Good':
       return {
-        text: 'text-blue-400',
-        bg: 'bg-blue-500/10',
-        border: 'border-blue-500/30',
-        badgeBg: 'bg-blue-500 text-white font-bold',
-        hex: '#3B82F6',
+        text: 'text-blue-700 dark:text-blue-400',
+        bg: 'bg-blue-500/12',
+        border: 'border-blue-600/30 dark:border-blue-500/30',
+        badgeBg: 'bg-blue-600 text-white font-bold',
+        hex: '#2563EB',
       };
     case 'Fair':
       return {
-        text: 'text-amber-400',
-        bg: 'bg-amber-500/10',
-        border: 'border-amber-500/30',
-        badgeBg: 'bg-amber-500 text-slate-950 font-bold',
-        hex: '#F59E0B',
+        text: 'text-amber-700 dark:text-amber-400',
+        bg: 'bg-amber-500/12',
+        border: 'border-amber-600/30 dark:border-amber-500/30',
+        badgeBg: 'bg-amber-600 text-white font-bold',
+        hex: '#D97706',
       };
     case 'Poor':
       return {
-        text: 'text-rose-400',
-        bg: 'bg-rose-500/10',
-        border: 'border-rose-500/30',
-        badgeBg: 'bg-rose-500 text-white font-bold',
-        hex: '#EF4444',
+        text: 'text-rose-700 dark:text-rose-400',
+        bg: 'bg-rose-500/12',
+        border: 'border-rose-600/30 dark:border-rose-500/30',
+        badgeBg: 'bg-rose-600 text-white font-bold',
+        hex: '#E63946',
       };
   }
 }

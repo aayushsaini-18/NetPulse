@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNetwork } from '../context/NetworkContext';
-import { Activity, Moon, Sun, Gauge, Sparkles, Radio, History } from 'lucide-react';
+import { Moon, Sun, Gauge, Sparkles, Radio, History } from 'lucide-react';
 
 interface NavbarProps {
   activeTab: 'test' | 'quality' | 'diagnostics' | 'history';
@@ -18,81 +18,70 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--nav-border)] bg-[var(--nav-bg)] backdrop-blur-md transition-colors duration-200">
-      <div className="max-w-6xl mx-auto px-3 sm:px-6">
-        {/* Top Bar */}
-        <div className="h-14 sm:h-16 flex items-center justify-between">
-          {/* Brand */}
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => setActiveTab('test')}
-              className="flex items-center gap-2 text-left group"
-            >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30 group-hover:bg-blue-500 transition-colors shrink-0">
-                <Activity className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </div>
-              <div className="truncate">
-                <span className="text-base sm:text-lg font-black tracking-tight text-[var(--text-primary)] block leading-tight">
-                  NetPulse
-                </span>
-                <span className="text-[10px] text-[var(--text-muted)] font-medium block leading-none hidden sm:block">
-                  Internet Speed & Diagnostics
-                </span>
-              </div>
-            </button>
-          </div>
+    <header className="sticky top-0 z-40 w-full border-b-2 border-[var(--ink)] bg-[var(--nav-bg)] backdrop-blur-md transition-colors duration-200">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Three-Zone Top Bar */}
+        <div className="h-16 sm:h-18 flex items-center justify-between gap-4 sm:gap-8">
+          {/* Zone 1: Single-line Brand Wordmark */}
+          <button
+            onClick={() => setActiveTab('test')}
+            className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            NetPulse
+          </button>
 
-          {/* Desktop Navigation Links (>= 640px) */}
-          <nav className="hidden sm:flex items-center gap-1.5 md:gap-2">
-            {navItems.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition-all whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/25'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-                }`}
-              >
-                {tab.labelDesktop}
-              </button>
-            ))}
+          {/* Zone 2: Desktop Mono Navigation Links */}
+          <nav className="hidden md:flex items-center gap-6 lg:gap-8">
+            {navItems.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`font-mono text-xs uppercase tracking-wider whitespace-nowrap shrink-0 transition-colors cursor-pointer py-1 ${
+                    isActive
+                      ? 'text-[var(--ink)] font-semibold underline underline-offset-8 decoration-2 decoration-[var(--accent)]'
+                      : 'text-[var(--ink-dim)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {tab.labelDesktop}
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Right Tools (Online indicator & Theme toggle) */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-main)] text-[11px] font-medium text-[var(--text-secondary)]">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  browserInfo.isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
-                }`}
-              />
-              <span className="text-[10px] sm:text-xs">
-                {browserInfo.isOnline ? 'Online' : 'Offline'}
-              </span>
-            </div>
+          {/* Zone 3: Connectivity Readout & Theme Switch */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <span
+              className={`font-mono text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0 font-semibold ${
+                browserInfo.isOnline
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-[var(--accent)]'
+              }`}
+            >
+              {browserInfo.isOnline ? 'Online' : 'Offline'}
+            </span>
 
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="relative p-1.5 sm:p-2 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] active:scale-95 border border-[var(--border-main)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all duration-200 cursor-pointer overflow-hidden shadow-xs"
+              className="relative p-2 rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-hover)] active:scale-95 border border-[var(--ink-faint)] text-[var(--ink)] transition-all duration-200 cursor-pointer overflow-hidden min-w-[38px] min-h-[38px] flex items-center justify-center"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label="Toggle theme"
             >
               <div key={theme} className="animate-theme-icon flex items-center justify-center">
                 {theme === 'dark' ? (
-                  <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.5)]" />
+                  <Sun className="w-4 h-4 text-amber-400" />
                 ) : (
-                  <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 drop-shadow-[0_0_6px_rgba(79,70,229,0.25)]" />
+                  <Moon className="w-4 h-4 text-[var(--ink)]" />
                 )}
               </div>
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Segmented Control (< 640px) */}
-        {/* Perfectly fits 320px–430px with 0 overflow and 0 horizontal scrolling */}
-        <div className="sm:hidden pb-2.5 pt-0.5">
-          <nav className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--nav-mobile-bg)] border border-[var(--border-main)]">
+        {/* Mobile Navigation Bar (< 768px) */}
+        <div className="md:hidden pb-3 pt-0.5">
+          <nav className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--ink-faint)]">
             {navItems.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -101,10 +90,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-all ${
+                  className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-lg font-mono text-[11px] font-medium transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      ? 'bg-[var(--ink)] text-[var(--bg)] font-semibold'
+                      : 'text-[var(--ink-dim)] hover:text-[var(--ink)]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 mb-0.5" />
